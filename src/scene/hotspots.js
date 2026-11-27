@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { box, cyl, mat, PALETTE, DESK_Y } from './kit.js';
-import { createScreenTexture, createPosterTexture } from './textures.js';
+import { createScreenTexture, createPosterTexture, createDiplomaTexture } from './textures.js';
 import { placeModel, forEachVertex } from './models.js';
 
 /** Ajustes do computerScreen.glb: giro para a tela ficar de frente e quanto do painel a tela ocupa. */
@@ -23,6 +23,7 @@ const easeInOutCubic = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2
 export function buildHotspots(scene, { reduceMotion, models = new Map() }) {
   const items = [
     buildPoster(),
+    buildDiploma(),
     buildMonitor({ animated: !reduceMotion, models }),
     buildChess(),
     buildCalculator(),
@@ -115,20 +116,28 @@ function createReaction(duration) {
   };
 }
 
-function buildPoster() {
-  const group = createHotspot('sobre', 'Sobre mim', [-2.6, 3.3, -4.98], { markerY: 1.2, zoom: 2.4, focusY: 0 });
+const FRAME_BORDER = 0.07;
+
+/**
+ * Quadro pendurado na parede: moldura + imagem (textura de canvas). Gira em torno do prego
+ * (topo) e balança quando clicado. `rotationY` vira o quadro para a parede certa.
+ */
+function buildFramedPicture({ id, label, position, rotationY = 0, size: [width, height], frameColor, texture, focus }) {
+  const group = createHotspot(id, label, position, { markerY: height / 2 + 0.25, focusY: 0, ...focus });
+  group.rotation.y = rotationY;
+
   const picture = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.36, 1.76),
-    new THREE.MeshBasicMaterial({ map: createPosterTexture() }),
+    new THREE.PlaneGeometry(width - FRAME_BORDER * 2, height - FRAME_BORDER * 2),
+    new THREE.MeshBasicMaterial({ map: texture }),
   );
   picture.position.z = 0.07;
-  const frame = new THREE.Group();
-  frame.position.y = 0.95;
   const content = new THREE.Group();
-  content.position.y = -0.95;
-  content.add(box(1.5, 1.9, 0.06, PALETTE.dark, [0, 0, 0.03]), picture);
-  frame.add(content);
-  group.add(frame);
+  content.position.y = -height / 2;
+  content.add(box(width, height, 0.06, frameColor, [0, 0, 0.03]), picture);
+  const nail = new THREE.Group();
+  nail.position.y = height / 2;
+  nail.add(content);
+  group.add(nail);
 
   const swing = createReaction(1.6);
   return {
@@ -136,9 +145,35 @@ function buildPoster() {
     react: swing.trigger,
     animate(time) {
       const p = swing.progress(time);
-      frame.rotation.z = p === null ? 0 : Math.sin(p * Math.PI * 6) * 0.07 * (1 - p);
+      nail.rotation.z = p === null ? 0 : Math.sin(p * Math.PI * 6) * 0.07 * (1 - p);
     },
   };
+}
+
+function buildPoster() {
+  return buildFramedPicture({
+    id: 'sobre',
+    label: 'Sobre mim',
+    position: [-2.6, 3.3, -4.98],
+    size: [1.5, 1.9],
+    frameColor: PALETTE.dark,
+    texture: createPosterTexture(),
+    focus: { markerY: 1.2, zoom: 2.4 },
+  });
+}
+
+/** Diploma na parede esquerda, entre a porta e a estante, virado para dentro da sala. */
+function buildDiploma() {
+  return buildFramedPicture({
+    id: 'formacao',
+    label: 'Formação',
+    position: [-4.97, 3.2, 0.65],
+    rotationY: Math.PI / 2,
+    size: [1.4, 1.06],
+    frameColor: PALETTE.woodDark,
+    texture: createDiplomaTexture(),
+    focus: { zoom: 2.8 },
+  });
 }
 
 const SCREEN_ASPECT = 512 / 296;

@@ -130,3 +130,72 @@ export function createPosterTexture() {
 
   return makeTexture(canvas);
 }
+
+function drawSeal(ctx, x, y) {
+  ctx.fillStyle = '#c4553f';
+  [-1, 1].forEach((side) => {
+    ctx.beginPath();
+    ctx.moveTo(x + side * 10, y + 20);
+    ctx.lineTo(x + side * 30, y + 78);
+    ctx.lineTo(x + side * 14, y + 68);
+    ctx.lineTo(x + side * 4, y + 82);
+    ctx.lineTo(x - side * 6, y + 24);
+    ctx.fill();
+  });
+  ctx.fillStyle = '#ff7a59';
+  ctx.beginPath();
+  ctx.arc(x, y, 38, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fffaf0';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(x, y, 29, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#fffaf0';
+  ctx.font = `700 22px ${POSTER_FONT}`;
+  ctx.fillText('ADS', x, y + 1);
+}
+
+/** Diploma da graduação: papel creme, moldura dupla e selo na cor de destaque da cena. */
+export function createDiplomaTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 467;
+  const ctx = canvas.getContext('2d');
+  const { width, height } = canvas;
+
+  ctx.fillStyle = '#fffaf0';
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = '#d9a441';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(18, 18, width - 36, height - 36);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(34, 34, width - 68, height - 68);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#c4553f';
+  ctx.font = `700 26px ${POSTER_FONT}`;
+  ctx.fillText('D I P L O M A', width / 2, 84);
+
+  ctx.fillStyle = '#3d2c22';
+  ctx.font = `700 40px ${POSTER_FONT}`;
+  ctx.fillText('Análise e Desenvolvimento', width / 2, 160);
+  ctx.fillText('de Sistemas', width / 2, 208);
+
+  ctx.fillStyle = '#7a6455';
+  ctx.font = `500 26px ${POSTER_FONT}`;
+  ctx.fillText('Leonardo Barreiro', width / 2, 264);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#3d2c22';
+  ctx.font = `600 24px ${POSTER_FONT}`;
+  ctx.fillText('UNICV', 70, 360);
+  ctx.fillStyle = '#7a6455';
+  ctx.font = `500 22px ${POSTER_FONT}`;
+  ctx.fillText('2020 – 2023', 70, 392);
+
+  ctx.textAlign = 'center';
+  drawSeal(ctx, width - 120, 360);
+  return makeTexture(canvas);
+}
