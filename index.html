@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leonardo Barreiro · Portfólio</title>
+    <meta name="description" content="Portfólio de Leonardo Barreiro, desenvolvedor backend PHP e Laravel que cria jogos e mundos virtuais no navegador." />
+    <script>
+      // Aplica o tema antes de pintar a página, para não piscar o tema errado.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('tema'); } catch (e) {}
+        var prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'noite' || (!saved && prefersDark)) document.documentElement.classList.add('noite');
+      })();
+    </script>
+  </head>
+  <body>
+    <canvas id="cena" aria-hidden="true"></canvas>
+
+    <header class="topo">
+      <div>
+        <h1>Leonardo Barreiro</h1>
+        <p>Desenvolvedor backend · PHP &amp; Laravel</p>
+      </div>
+      <nav class="contatos" aria-label="Contatos">
+        <!-- TODO: trocar pelos seus links -->
+        <a href="#">GitHub</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">E-mail</a>
+        <button type="button" id="alternar-tema">Noite</button>
+        <button type="button" id="alternar-modo">Versão simples</button>
+      </nav>
+    </header>
+
+    <main id="projetos" class="lista">
+      <article id="sobre" data-hotspot="sobre" data-label="Sobre mim">
+        <h2>Sobre mim</h2>
+        <p>
+          Sou desenvolvedor backend, focado em PHP e Laravel. No dia a dia cuido de sistemas em produção:
+          regras de negócio, SQL performático, migrations e deploy. Nas horas vagas, crio jogos e mundos
+          virtuais que rodam no navegador.
+        </p>
+        <ul class="tags"><li>PHP</li><li>Laravel</li><li>MySQL</li><li>Vue 3</li><li>Node.js</li><li>Docker</li></ul>
+      </article>
+
+      <article id="trabalho" data-hotspot="trabalho" data-label="Trabalho atual">
+        <h2>Sistemas Laravel em produção</h2>
+        <p>
+          Desenvolvimento de módulos de um portal corporativo em Laravel: CRM, painéis e pipeline de projetos.
+          Também participo do rodízio de deploy semanal, com scripts de migration idempotentes, releases
+          versionadas e verificação pós-publicação.
+        </p>
+        <ul class="tags"><li>Laravel</li><li>MySQL</li><li>Git</li><li>Deploy</li></ul>
+      </article>
+
+      <article id="xadrez" data-hotspot="xadrez" data-label="Xadrez">
+        <h2>Treinador de xadrez</h2>
+        <p>
+          Plataforma de xadrez para a rede interna da empresa: partidas contra o motor Stockfish ou entre
+          colegas conectados, com puzzles, livro de aberturas e explicação das jogadas.
+        </p>
+        <ul class="tags"><li>Node.js</li><li>chess.js</li><li>Stockfish</li></ul>
+      </article>
+
+      <article id="joga10" data-hotspot="joga10" data-label="JOGA10">
+        <h2>JOGA10 · futebol no navegador</h2>
+        <p>
+          Jogo online de futebol em PHP, com confrontos entre times, chat e avatar customizável. A arte do
+          avatar foi gerada uma única vez com IA e é recolorida por código, sem depender de API durante o jogo.
+        </p>
+        <ul class="tags"><li>PHP</li><li>MySQL</li><li>JavaScript</li><li>IA generativa</li></ul>
+      </article>
+
+      <article id="escritorio" data-hotspot="escritorio" data-label="Escritório virtual">
+        <h2>Escritório virtual</h2>
+        <p>
+          Escritório virtual baseado no WorkAdventure, com videochamada por proximidade. Os mapas são gerados
+          por código e publicados via API, tudo orquestrado em Docker.
+        </p>
+        <ul class="tags"><li>Docker</li><li>Traefik</li><li>WorkAdventure</li></ul>
+      </article>
+
+      <article id="financeiro" data-hotspot="financeiro" data-label="Financeiro">
+        <h2>Controle financeiro</h2>
+        <p>
+          Contas a pagar e a receber: API REST em Laravel 13 com Sanctum e SPA em Vue 3, rodando em Docker
+          com Laravel Sail.
+        </p>
+        <ul class="tags"><li>Laravel 13</li><li>Vue 3</li><li>Sanctum</li><li>Docker</li></ul>
+      </article>
+    </main>
+
+    <nav id="atalhos" class="atalhos" aria-label="Projetos"></nav>
+    <p class="dica">
+      Arraste para girar · role para dar zoom · clique nos objetos ·
+      móveis 3D por <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0)
+    </p>
+
+    <aside id="painel" class="painel" hidden aria-live="polite">
+      <button type="button" class="fechar" aria-label="Fechar">×</button>
+      <div class="painel-conteudo"></div>
+    </aside>
+
+    <div id="tooltip" class="tooltip" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
