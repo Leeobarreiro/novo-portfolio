@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { box, cyl, ico, group, mat, PALETTE, DESK_Y } from './kit.js';
 import { placeModel, findMaterial } from './models.js';
-import { createWindowView } from './window-view.js';
+import { createOutsideView } from './outside-world.js';
 
 /**
  * Monta a sala decorativa. Usa os modelos .glb quando carregados e, se faltarem,
@@ -29,6 +29,7 @@ export function buildRoom(models = new Map()) {
     props,
     refs: {
       windowView: windowParts.view,
+      chair,
       lampLight: lamp.light,
       bulb: lamp.bulbMaterial,
     },
@@ -36,7 +37,8 @@ export function buildRoom(models = new Map()) {
       windowParts.view.update(time);
       plant.leaves.rotation.z = Math.sin(time * 1.3) * 0.05;
       plant.leaves.rotation.x = Math.sin(time * 0.9 + 1) * 0.03;
-      chair.rotation.y = Math.sin(time * 0.35) * 0.3;
+      // Enquanto o avatar usa a cadeira, é ele quem a gira; ao soltar, ela volta suave ao balanço.
+      if (!chair.userData.held) chair.rotation.y += (Math.sin(time * 0.35) * 0.3 - chair.rotation.y) * 0.05;
     },
   };
 }
@@ -94,13 +96,17 @@ function buildChair(models) {
   );
 }
 
-/** Moldura, cruz e parapeito da janela; a vista de fora (dia/noite) fica entre a moldura e a cruz. */
+/**
+ * Moldura, cruz e parapeito da janela. No vão fica a máscara da vista de fora: o mundo lá fora
+ * é desenhado depois da sala, só onde essa máscara aparece (a cruz continua por cima).
+ */
 function buildWindow() {
-  const view = createWindowView(1.7, 1.3);
+  const view = createOutsideView(1.7, 1.3);
+  view.mask.position.z = 0.035;
   const windowGroup = group(
     [3.1, 3.7, -4.97],
     box(1.9, 1.5, 0.06, PALETTE.trim),
-    view.group,
+    view.mask,
     box(0.06, 1.3, 0.08, PALETTE.trim),
     box(1.7, 0.06, 0.08, PALETTE.trim),
     box(2.1, 0.08, 0.25, PALETTE.trim, [0, -0.78, 0.1]),

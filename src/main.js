@@ -8,6 +8,8 @@ import { buildHotspots } from './scene/hotspots.js';
 import { createLighting } from './scene/lighting.js';
 import { createIntro } from './scene/intro.js';
 import { createDust } from './scene/dust.js';
+import { createAvatar } from './scene/avatar.js';
+import { loadAvatarModel } from './scene/avatar-skinned.js';
 import { loadModels } from './scene/models.js';
 import { createCameraRig } from './camera-rig.js';
 import { setupPicking } from './picking.js';
@@ -38,7 +40,9 @@ async function loadPosterFont() {
 }
 
 function createRenderer(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  // stencil: a janela recorta a vista de fora; autoClear desligado porque a cena tem duas passadas.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
+  renderer.autoClear = false;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -78,7 +82,7 @@ function resize(renderer, camera) {
 
 async function start3D() {
   document.body.classList.add('carregando');
-  const [models] = await Promise.all([loadModels(), loadPosterFont()]);
+  const [models, avatarModel] = await Promise.all([loadModels(), loadAvatarModel(), loadPosterFont()]);
   document.body.classList.remove('carregando');
 
   const canvas = document.getElementById('cena');
@@ -93,12 +97,14 @@ async function start3D() {
   const spots = buildHotspots(scene, { reduceMotion, models });
   const dust = createDust();
   scene.add(dust.object);
+  const avatar = createAvatar({ chair: room.refs.chair, reduceMotion, model: avatarModel });
+  scene.add(avatar.object);
 
   const lighting = createLighting(scene, room.refs);
   lighting.setNight(ui.isNight(), true);
   ui.onThemeChange((night) => lighting.setNight(night, reduceMotion));
 
-  const intro = reduceMotion ? null : createIntro([...room.props, ...spots.hotspots]);
+  const intro = reduceMotion ? null : createIntro([...room.props, ...spots.hotspots, avatar.object]);
   const rig = createCameraRig(camera, controls, { reduceMotion });
 
   resize(renderer, camera);
@@ -113,18 +119,34 @@ async function start3D() {
     onClick: (hotspot) => select(hotspot.userData.id),
   });
 
+  let panelOpen = false;
+
+  /** O avatar caminha até o objeto; o painel e a câmera só vêm quando ele chega. */
   function select(id) {
     const hotspot = spots.hotspots.find((item) => item.userData.id === id);
     if (!hotspot) return;
     picking.clearHover();
     spots.select(id);
-    ui.openPanel(id);
-    rig.focus(hotspot, ui.panelOffset(), { width: innerWidth });
+    if (panelOpen) {
+      // Volta a câmera para a sala inteira para a caminhada aparecer.
+      ui.closePanel();
+      rig.reset();
+      panelOpen = false;
+    }
+    avatar.goTo(id, {
+      onArrive() {
+        ui.openPanel(id);
+        panelOpen = true;
+        rig.focus(hotspot, ui.panelOffset(), { width: innerWidth });
+      },
+      onImpact: () => spots.react(id),
+    });
   }
 
   ui.onSelect(select);
   ui.onClose(() => {
     ui.closePanel();
+    panelOpen = false;
     spots.clearSelection();
     rig.reset();
   });
@@ -137,16 +159,19 @@ async function start3D() {
     const time = reduceMotion ? 0 : elapsed;
     room.update(time);
     spots.update(time, delta);
+    avatar.update(delta);
     if (!reduceMotion) dust.update(time, delta);
     intro?.update(elapsed);
     lighting.update(delta);
     rig.update(now);
     controls.update();
+    renderer.clear();
     renderer.render(scene, camera);
+    room.refs.windowView.render(renderer, camera);
   });
 
   document.body.classList.add('modo-3d');
 
   // Só em desenvolvimento: facilita inspecionar a cena pelo console.
-  if (import.meta.env.DEV) window.__cena = { scene, camera, controls };
+  if (import.meta.env.DEV) window.__cena = { scene, camera, controls, select };
 }

@@ -48,6 +48,9 @@ export function buildHotspots(scene, { reduceMotion, models = new Map() }) {
     },
     select(id) {
       items.forEach((item) => (item.group.userData.selected = item.group.userData.id === id));
+    },
+    /** Reação ao clique (balançar, chutar...). Separada de select para esperar o avatar chegar. */
+    react(id) {
       items.find((item) => item.group.userData.id === id)?.react?.(lastTime);
     },
     clearSelection() {
@@ -248,7 +251,7 @@ function buildMonitorFromCode(texture) {
 }
 
 function buildMonitor({ animated, models }) {
-  const group = createHotspot('trabalho', 'Experiência', [0.2, DESK_Y, -4.0], { markerY: 1.85, zoom: 2.6, focusY: 0.9 });
+  const group = createHotspot('trabalho', 'Experiência', [0.2, DESK_Y, -4.0], { markerY: 1.85, zoom: 2.1, focusY: 0.6 });
   const screen = createScreenTexture({ animated });
   const parts = models.has('computerScreen')
     ? buildMonitorFromModels(models, screen.texture)
@@ -288,7 +291,7 @@ function buildPiece(color, [x, z], tall) {
 }
 
 function buildChess() {
-  const group = createHotspot('xadrez', 'Treinador de xadrez', [1.75, DESK_Y, -3.35], { markerY: 0.7, zoom: 3.6, focusY: 0.1 });
+  const group = createHotspot('xadrez', 'Treinador de xadrez', [1.75, DESK_Y, -3.35], { markerY: 0.7, zoom: 3.0, focusY: 0.2 });
   group.rotation.y = -0.25;
   const pawn = buildPiece(PALETTE.paper, [3, 5], false);
   group.add(
