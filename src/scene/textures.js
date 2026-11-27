@@ -125,8 +125,8 @@ export function createPosterTexture() {
   ctx.font = `700 46px ${POSTER_FONT}`;
   ctx.fillText('Olá!', 180, 300);
   ctx.font = `500 27px ${POSTER_FONT}`;
-  ctx.fillText('dev backend', 180, 350);
-  ctx.fillText('PHP · Laravel', 180, 386);
+  ctx.fillText('dev full stack', 180, 350);
+  ctx.fillText('Laravel · Vue', 180, 386);
 
   return makeTexture(canvas);
 }

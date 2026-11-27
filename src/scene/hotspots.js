@@ -213,7 +213,7 @@ function buildMonitorFromCode(texture) {
 }
 
 function buildMonitor({ animated, models }) {
-  const group = createHotspot('trabalho', 'Trabalho atual', [0.2, DESK_Y, -4.0], { markerY: 1.85, zoom: 2.6, focusY: 0.9 });
+  const group = createHotspot('trabalho', 'Experiência', [0.2, DESK_Y, -4.0], { markerY: 1.85, zoom: 2.6, focusY: 0.9 });
   const screen = createScreenTexture({ animated });
   const parts = models.has('computerScreen')
     ? buildMonitorFromModels(models, screen.texture)

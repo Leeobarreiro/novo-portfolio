@@ -1,6 +1,6 @@
 # Portfólio 3D · Leonardo Barreiro
 
-Um escritório low-poly interativo feito com [Three.js](https://threejs.org). Cada objeto da sala é um projeto: clique no monitor, no tabuleiro, na bola, na porta, na calculadora ou no quadro para ver os detalhes.
+Portfólio de desenvolvedor full stack (PHP, Laravel, Vue.js): um escritório low-poly interativo feito com [Three.js](https://threejs.org). Cada objeto da sala é um projeto: clique no monitor para ver a experiência, ou no tabuleiro, na bola, na porta, na calculadora ou no quadro para ver os detalhes.
 
 **Acesse:** https://leeobarreiro.github.io/novo-portfolio/
 

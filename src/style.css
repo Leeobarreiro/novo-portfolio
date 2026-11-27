@@ -149,6 +149,20 @@ button { font: inherit; font-family: var(--font-display); color: inherit; cursor
 .painel h2 { margin: 0 40px 12px 0; font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
 .painel p { margin: 0; line-height: 1.65; font-size: 1rem; }
 
+.painel p + p, .modo-2d article p + p { margin-top: 12px; }
+
+/* Linha do tempo da experiência: um losango da cena marca cada emprego. */
+.linha-do-tempo { list-style: none; margin: 4px 0 0; padding: 0 0 0 18px; border-left: 2px dashed var(--muted); }
+.linha-do-tempo li { position: relative; padding: 0 0 16px 6px; }
+.linha-do-tempo li:last-child { padding-bottom: 0; }
+.linha-do-tempo li::before {
+  content: ''; position: absolute; left: -26px; top: 5px; width: 12px; height: 12px;
+  background: var(--accent); border: 2px solid var(--edge); border-radius: 3px; transform: rotate(45deg);
+}
+.linha-do-tempo strong { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.linha-do-tempo span { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 700; margin: 1px 0 4px; }
+.linha-do-tempo p { margin: 0; line-height: 1.55; font-size: 0.95rem; }
+
 .fechar {
   position: absolute; top: 14px; right: 14px; width: 36px; height: 36px;
   display: grid; place-items: center; padding: 0;
