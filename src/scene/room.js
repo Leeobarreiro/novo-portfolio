@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box, cyl, ico, group, mat, PALETTE, DESK_Y } from './kit.js';
 import { placeModel, findMaterial } from './models.js';
+import { createWindowView } from './window-view.js';
 
 /**
  * Monta a sala decorativa. Usa os modelos .glb quando carregados e, se faltarem,
@@ -27,12 +28,12 @@ export function buildRoom(models = new Map()) {
     group: group([0, 0, 0], buildShell(), buildRug(models), windowParts.group, ...props),
     props,
     refs: {
-      windowGlass: windowParts.glassMaterial,
-      sky: windowParts.skyMaterial,
+      windowView: windowParts.view,
       lampLight: lamp.light,
       bulb: lamp.bulbMaterial,
     },
     update(time) {
+      windowParts.view.update(time);
       plant.leaves.rotation.z = Math.sin(time * 1.3) * 0.05;
       plant.leaves.rotation.x = Math.sin(time * 0.9 + 1) * 0.03;
       chair.rotation.y = Math.sin(time * 0.35) * 0.3;
@@ -93,39 +94,18 @@ function buildChair(models) {
   );
 }
 
-const STARS = [[-0.55, 0.4], [-0.2, 0.15], [0.15, 0.45], [-0.6, -0.25], [0.5, -0.1], [0.05, -0.35]];
-
+/** Moldura, cruz e parapeito da janela; a vista de fora (dia/noite) fica entre a moldura e a cruz. */
 function buildWindow() {
-  const glassMaterial = new THREE.MeshStandardMaterial({
-    color: '#bfe3ff',
-    emissive: '#bfe3ff',
-    emissiveIntensity: 0.55,
-    flatShading: true,
-  });
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.3, 0.04), glassMaterial);
-
-  // Lua e estrelas: invisíveis de dia, aparecem conforme a opacidade sobe à noite.
-  const skyMaterial = new THREE.MeshBasicMaterial({ color: '#fff8dc', transparent: true, opacity: 0 });
-  const moon = new THREE.Mesh(new THREE.CircleGeometry(0.16, 16), skyMaterial);
-  moon.position.set(0.45, 0.3, 0.03);
-  const starGeometry = new THREE.CircleGeometry(0.025, 5);
-  const stars = STARS.map(([x, y]) => {
-    const star = new THREE.Mesh(starGeometry, skyMaterial);
-    star.position.set(x, y, 0.03);
-    return star;
-  });
-
+  const view = createWindowView(1.7, 1.3);
   const windowGroup = group(
     [3.1, 3.7, -4.97],
     box(1.9, 1.5, 0.06, PALETTE.trim),
-    glass,
-    moon,
-    ...stars,
+    view.group,
     box(0.06, 1.3, 0.08, PALETTE.trim),
     box(1.7, 0.06, 0.08, PALETTE.trim),
     box(2.1, 0.08, 0.25, PALETTE.trim, [0, -0.78, 0.1]),
   );
-  return { group: windowGroup, glassMaterial, skyMaterial };
+  return { group: windowGroup, view };
 }
 
 const BOOK_COLORS = ['#e07a5f', '#3d5a80', '#f2cc8f', '#81b29a', '#9a8c98', '#6d597a'];

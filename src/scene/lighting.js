@@ -10,10 +10,7 @@ const DAY = {
   sunIntensity: 2.2,
   lamp: 2.5,
   bulb: 1.2,
-  window: '#bfe3ff',
-  windowGlow: 0.55,
   screenGlow: 0,
-  stars: 0,
 };
 
 const NIGHT = {
@@ -24,10 +21,7 @@ const NIGHT = {
   sunIntensity: 0.4,
   lamp: 14,
   bulb: 3,
-  window: '#1f2b66',
-  windowGlow: 0.45,
   screenGlow: 5,
-  stars: 1,
 };
 
 const toColors = (preset) => ({
@@ -35,7 +29,6 @@ const toColors = (preset) => ({
   sky: new THREE.Color(preset.sky),
   ground: new THREE.Color(preset.ground),
   sun: new THREE.Color(preset.sun),
-  window: new THREE.Color(preset.window),
 });
 
 function createSun() {
@@ -70,10 +63,7 @@ export function createLighting(scene, refs) {
     sun.intensity = lerp('sunIntensity');
     refs.lampLight.intensity = lerp('lamp');
     refs.bulb.emissiveIntensity = lerp('bulb');
-    refs.windowGlass.color.lerpColors(day.window, night.window, m);
-    refs.windowGlass.emissive.lerpColors(day.window, night.window, m);
-    refs.windowGlass.emissiveIntensity = lerp('windowGlow');
-    refs.sky.opacity = lerp('stars');
+    refs.windowView.setNight(m);
     screenGlow.intensity = lerp('screenGlow');
   }
 
