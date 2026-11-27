@@ -33,6 +33,35 @@ Vite + three (JS puro, módulos ES). Fontes Fredoka e Nunito self-hosted. Deploy
 Fluxo do clique: avatar anda até o objeto → ao chegar abre o painel e a câmera aproxima → no "toque" o objeto reage.
 `prefers-reduced-motion` é respeitado (avatar aparece direto no lugar, sem animações).
 
+## Decisões e histórico
+
+O que já foi decidido ou tentado, para não repetir caminhos descartados:
+
+- **Estilo da sala**: low-poly isométrico com móveis do Kenney (CC0), cores harmonizadas pela `PALETTE`
+  (`src/scene/kit.js`). Botões e textos seguem o mesmo visual "em blocos" com sombra dura. Aprovado; manter.
+- **Textos**: perfil full stack (PHP, Laravel, Vue.js), reescritos a partir do LinkedIn. O link do LinkedIn
+  atual foi mantido de propósito. Há um diploma de ADS (UNICV) na parede como objeto "Formação".
+- **Janela**: primeiro era uma pintura em canvas, que "parecia um quadro". Virou um mundo 3D com
+  perspectiva real (dia: sol e nuvens; noite: lua, estrelas e janelas acesas). Aprovado.
+- **Avatar, versões descartadas**: (1) blocos retos, "todo quadrado, estranho"; (2) formas arredondadas em
+  código; (3) chibi em código, mais perto do estilo desejado, mas sem o acabamento de um modelo 3D.
+  Hoje a versão em código fica só como reserva.
+- **Referência de estilo**: o personagem de https://david-hckh.com/ (chibi 3D). Copiar o modelo de lá foi
+  descartado: é obra e rosto de outra pessoa. O caminho escolhido foi gerar um avatar próprio no Meshy a partir
+  de fotos do Leonardo (fotos nunca entram no repositório).
+- **Meshy, o que funcionou**: primeiro gerar uma imagem 2D chibi de corpo inteiro em A-pose a partir da foto e
+  só depois converter em 3D (textura 2048, sem "low-poly"), deixar o Meshy reduzir a malha e fazer o rigging.
+  A conversão direta da foto gerou um busto realista, que não combinou.
+- **Sorriso**: o primeiro modelo saiu com dentes cerrados à mostra ("sorriso bizarro"). Por isso foi gerada a
+  versão de boca fechada (ver "Onde paramos").
+- **Texturas do Meshy**: reduzir direto fazia vazar preto e cores vizinhas nas bordas (pontinhos no cabelo e na
+  roupa). Solução em `tools/avatar/`: dilatar as frestas antes de reduzir e usar só a cor, com material fosco.
+- **Ferramentas**: baixar pacotes via `npx` (ex.: gltf-transform) foi bloqueado pela permissão; a conversão
+  usa só Node e o System.Drawing do Windows.
+- **Desempenho**: medido a 60 fps com o avatar. Uma queda vista uma vez veio de testes com zoom extremo de câmera.
+- **Git e contas**: o repositório é da conta pessoal do GitHub (`Leeobarreiro`), não da conta de trabalho
+  configurada por padrão na máquina. O remote usa o usuário pessoal e o e-mail local do repositório é o noreply.
+
 ## Onde paramos
 
 O avatar atual (`avatar.glb`) tem um sorriso com dentes à mostra que não combinou com a sala.
