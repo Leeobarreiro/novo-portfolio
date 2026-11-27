@@ -24,14 +24,9 @@ Vite + three (JS puro, módulos ES). Fontes Fredoka e Nunito self-hosted. Deploy
   `select(id)` marca; `react(id)` dispara a reação (chamada no momento em que o avatar "toca" o objeto).
 - `src/scene/outside-world.js`: mundo visto pela janela (cena separada, recortada por stencil, câmera em perspectiva).
 - `src/scene/lighting.js`: modo dia/noite (classe `noite` no `<html>`, salvo em `localStorage`).
-- `src/scene/avatar.js`: comportamento do avatar (caminho pela sala, sentar na cadeira, abrir o painel na chegada).
-- `src/scene/avatar-skinned.js`: corpo a partir de `public/models/avatar.glb` (Meshy, esqueleto Mixamo):
-  animações `Walking`/`Idle` do arquivo + poses das ações "mirando" ossos por código.
-- `src/scene/avatar-procedural.js`: corpo feito em código, usado se o GLB não carregar.
-- `tools/avatar/`: conversão do GLB do Meshy para o projeto (ver o README de lá).
 
-Fluxo do clique: avatar anda até o objeto → ao chegar abre o painel e a câmera aproxima → no "toque" o objeto reage.
-`prefers-reduced-motion` é respeitado (avatar aparece direto no lugar, sem animações).
+Fluxo do clique: marca o objeto → abre o painel → a câmera aproxima → o objeto reage.
+`prefers-reduced-motion` é respeitado (sem animações de entrada, balanço ou partículas).
 
 ## Decisões e histórico
 
@@ -43,36 +38,22 @@ O que já foi decidido ou tentado, para não repetir caminhos descartados:
   atual foi mantido de propósito. Há um diploma de ADS (UNICV) na parede como objeto "Formação".
 - **Janela**: primeiro era uma pintura em canvas, que "parecia um quadro". Virou um mundo 3D com
   perspectiva real (dia: sol e nuvens; noite: lua, estrelas e janelas acesas). Aprovado.
-- **Avatar, versões descartadas**: (1) blocos retos, "todo quadrado, estranho"; (2) formas arredondadas em
-  código; (3) chibi em código, mais perto do estilo desejado, mas sem o acabamento de um modelo 3D.
-  Hoje a versão em código fica só como reserva.
-- **Referência de estilo**: o personagem de https://david-hckh.com/ (chibi 3D). Copiar o modelo de lá foi
-  descartado: é obra e rosto de outra pessoa. O caminho escolhido foi gerar um avatar próprio no Meshy a partir
-  de fotos do Leonardo (fotos nunca entram no repositório).
-- **Meshy, o que funcionou**: primeiro gerar uma imagem 2D chibi de corpo inteiro em A-pose a partir da foto e
-  só depois converter em 3D (textura 2048, sem "low-poly"), deixar o Meshy reduzir a malha e fazer o rigging.
-  A conversão direta da foto gerou um busto realista, que não combinou.
-- **Sorriso**: o primeiro modelo saiu com dentes cerrados à mostra ("sorriso bizarro"). Por isso foi gerada a
-  versão de boca fechada (ver "Onde paramos").
-- **Texturas do Meshy**: reduzir direto fazia vazar preto e cores vizinhas nas bordas (pontinhos no cabelo e na
-  roupa). Solução em `tools/avatar/`: dilatar as frestas antes de reduzir e usar só a cor, com material fosco.
-- **Ferramentas**: baixar pacotes via `npx` (ex.: gltf-transform) foi bloqueado pela permissão; a conversão
-  usa só Node e o System.Drawing do Windows.
-- **Desempenho**: medido a 60 fps com o avatar. Uma queda vista uma vez veio de testes com zoom extremo de câmera.
+- **Avatar: removido (27/11/2026)**. O Leonardo não gostou do avatar no código e decidiu deixar só a sala com
+  os objetos. Corpo, caminhada, `avatar.glb` e `tools/avatar/` saíram do código; o clique agora abre o painel
+  e dispara a reação do objeto direto. Para consultar ou recuperar, ver o commit `86249b3`.
+  O que se aprendeu, caso volte um dia:
+  - Versões em código (blocos retos, arredondado, chibi) ficaram aquém de um modelo 3D de verdade.
+  - Meshy: gerar primeiro uma imagem 2D chibi em A-pose e só depois o 3D funcionou melhor que foto direta.
+    O auto-rigging do Meshy exige plano Pro (o Starter não basta).
+  - Mixamo: o FBX do Meshy é recusado (esqueleto próprio); o OBJ carrega, mas o auto-rigger falhou sempre com
+    o chibi de braços curtos e sem dedos ("Unknown error while generating motion").
+  - Referência de estilo era o personagem de https://david-hckh.com/; copiar o modelo foi descartado.
+  - Fotos do Leonardo nunca entram no repositório.
+- **Desempenho**: medido a 60 fps. Uma queda vista uma vez veio de testes com zoom extremo de câmera.
 - **Git e contas**: o repositório é da conta pessoal do GitHub (`Leeobarreiro`), não da conta de trabalho
   configurada por padrão na máquina. O remote usa o usuário pessoal e o e-mail local do repositório é o noreply.
 
 ## Onde paramos
 
-O avatar atual (`avatar.glb`) tem um sorriso com dentes à mostra que não combinou com a sala.
-Foi gerada no Meshy uma versão nova, de **boca fechada** ("Chibi Closed Smile 3D").
-
-Próximos passos:
-
-1. No Meshy, fazer o rigging do modelo novo (humanoide, com idle e walk). Nos marcadores, com simetria:
-   virilha entre as pernas (não na barriga), ombros onde a manga encontra o tronco, joelhos no meio da perna,
-   queixo na base da barba.
-2. Baixar em GLB a versão com rig e animações ("animated_mixamo_All_animation").
-3. Converter com `tools/avatar/` e substituir `public/models/avatar.glb`.
-4. Conferir no navegador: caminhada (pés não podem "patinar"; ajustar `CLIP_WALK_SPEED`), sentar no monitor,
-   chute, aceno, apontar e pensar. Rodar o build e só commitar quando pedido.
+A sala está sem avatar, só com os objetos clicáveis. Pendente: conferir no navegador, rodar o build e
+commitar quando o Leonardo pedir.

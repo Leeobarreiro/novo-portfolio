@@ -37,8 +37,7 @@ export function buildRoom(models = new Map()) {
       windowParts.view.update(time);
       plant.leaves.rotation.z = Math.sin(time * 1.3) * 0.05;
       plant.leaves.rotation.x = Math.sin(time * 0.9 + 1) * 0.03;
-      // Enquanto o avatar usa a cadeira, é ele quem a gira; ao soltar, ela volta suave ao balanço.
-      if (!chair.userData.held) chair.rotation.y += (Math.sin(time * 0.35) * 0.3 - chair.rotation.y) * 0.05;
+      chair.rotation.y += (Math.sin(time * 0.35) * 0.3 - chair.rotation.y) * 0.05;
     },
   };
 }

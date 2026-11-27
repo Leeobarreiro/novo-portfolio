@@ -49,7 +49,7 @@ export function buildHotspots(scene, { reduceMotion, models = new Map() }) {
     select(id) {
       items.forEach((item) => (item.group.userData.selected = item.group.userData.id === id));
     },
-    /** Reação ao clique (balançar, chutar...). Separada de select para esperar o avatar chegar. */
+    /** Reação ao clique (balançar, chutar...). Separada de select para poder ser disparada depois. */
     react(id) {
       items.find((item) => item.group.userData.id === id)?.react?.(lastTime);
     },
